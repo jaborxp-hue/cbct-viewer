@@ -1070,6 +1070,11 @@ class Assembler {
       const full = new Uint8Array(132 + buf.byteLength); full.set([68, 73, 67, 77], 128); full.set(new Uint8Array(buf), 132);
       this.addDicom(full.buffer); return;
     }
+    // DICOM بلا مقدمة وبصيغة Implicit VR (مثل J. Morita / OneVolumeViewer): الوسم ثم طول من 4 بايت مباشرة.
+    if (u8.length > 12 && u8[1] === 0 && (u8[0] === 8 || u8[0] === 0x10 || u8[0] === 0x18 || u8[0] === 0x20 || u8[0] === 0x28) && u8[3] < 0x80 && !/^[A-Z]{2}$/.test(String.fromCharCode(u8[4], u8[5]))) {
+      const len = u8[4] | (u8[5] << 8) | (u8[6] << 16) | (u8[7] << 24);
+      if (len >= 0 && len <= 1024 && 8 + len < u8.length) { this.addDicom(buf, "1.2.840.10008.1.2"); return; }
+    }
   }
   studyName(path) {
     if (this.meta.scanDate) return;
@@ -1083,13 +1088,15 @@ class Assembler {
     if (this.f === 2) px = avg2(px, N, N);
     this.nnt.set(idx, px); this.nntN = N;
   }
-  addDicom(buf) {
+  addDicom(buf, implicitTs) {
     if (typeof dicomParser === "undefined") { this.unsupported.add(tr("مكتبة DICOM لم تُحمَّل", "DICOM library not loaded")); return; }
     const u8 = new Uint8Array(buf); let ds;
-    try { ds = dicomParser.parseDicom(u8, window.CBCTCodecs ? { inflater: CBCTCodecs.inflater } : undefined); }
+    const opts = window.CBCTCodecs ? { inflater: CBCTCodecs.inflater } : {};
+    if (implicitTs) opts.TransferSyntaxUID = implicitTs;
+    try { ds = dicomParser.parseDicom(u8, opts); }
     catch (e) { if (/pako|inflat|deflat/i.test(String((e && e.message) || e))) { this.deferred.push(buf); } return; } // Deflated: تُفك بعد تحميل أدوات فك الضغط
     const pix = ds.elements.x7fe00010; if (!pix) return; // DICOMDIR وملفات التقارير بلا صورة
-    const ts = ds.string("x00020010") || "1.2.840.10008.1.2.1";
+    const ts = implicitTs || ds.string("x00020010") || "1.2.840.10008.1.2.1";
     const info = this.frameInfo(ds, ts); if (!info) return;
     if (pix.encapsulatedPixelData || !NATIVE_TS.has(ts)) {
       if (CODEC_TS[ts]) { this.deferred.push(buf); return; }
