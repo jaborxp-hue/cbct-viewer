@@ -140,11 +140,15 @@ button{cursor:pointer}
 .panes[data-n="1"]{grid-template-columns:1fr;grid-template-rows:1fr}
 .panes[data-n="2"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
 .panes[data-n="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.panes[data-n="6"]{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
 .panes.maxed{grid-template-columns:1fr!important;grid-template-rows:1fr!important}
 .panes.maxed .pane:not(.max){display:none}
 .pane footer .m3{background:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:12.5px}
 .pane footer .maxBtn{font-size:15px;line-height:1;padding:3px 8px}
-@media (max-aspect-ratio:1/1){.panes[data-n="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+@media (max-aspect-ratio:1/1){.panes[data-n="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.panes[data-n="6"]{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}}
+.panes[data-n="6"]:not(.maxed) .stage[data-vn]::after,.panes[data-n="4"]:not(.maxed) .stage[data-vn]::after{content:attr(data-vn);position:absolute;bottom:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 11px/1.4 'IBM Plex Sans Arabic',sans-serif;color:rgba(232,236,242,.85);background:rgba(0,0,0,.55);border-radius:5px;padding:1px 6px;pointer-events:none;direction:ltr}
+@media (min-width:720px) and (min-height:520px){.panes[data-n="4"]:not(.maxed) .stage[data-vn]::after,.panes[data-n="6"]:not(.maxed) .stage[data-vn]::after{display:none}}
+.pane footer .rotReset{font-size:12px;padding:3px 8px}
 .pane{background:#000;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .pane.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .pane.active header,.pane.active footer{background:#2a1a1d}
@@ -218,6 +222,7 @@ html[data-dev="tablet"] .pane footer .step{width:36px;height:34px}
   .viewtabs button{padding:2px 10px;font-size:12.5px}
   .panes{padding-block:3px;gap:4px}
   .panes[data-n="4"]{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+  .panes[data-n="6"]{grid-template-columns:repeat(3,1fr)!important;grid-template-rows:1fr 1fr!important}
   .panes[data-n="2"]{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr!important}
   .pane header{display:none}
   .pane footer{min-height:30px;padding:2px 4px;gap:4px}
@@ -410,10 +415,11 @@ bdi.ui{color:var(--fg);font-weight:600;white-space:nowrap;background:var(--ink-3
 @media (max-width:719px){
   .viewtabs{display:flex}
   .pane header select{display:none}
-  .panes[data-n="4"]:not(.maxed) .pane header{display:none}
-  .panes[data-n="4"]:not(.maxed) .pane footer .lbl{display:none}
-  .panes[data-n="4"]:not(.maxed) .pane footer{gap:4px;padding:3px 4px}
-  .panes[data-n="4"]:not(.maxed) .pane footer .step{width:26px}
+  .panes[data-n="4"]:not(.maxed) .pane header,.panes[data-n="6"]:not(.maxed) .pane header{display:none}
+  .panes[data-n="4"]:not(.maxed) .pane footer .lbl,.panes[data-n="6"]:not(.maxed) .pane footer .lbl{display:none}
+  .panes[data-n="4"]:not(.maxed) .pane footer,.panes[data-n="6"]:not(.maxed) .pane footer{gap:4px;padding:3px 4px}
+  .panes[data-n="4"]:not(.maxed) .pane footer .step,.panes[data-n="6"]:not(.maxed) .pane footer .step{width:26px}
+  .panes[data-n="6"]:not(.maxed) .pane footer .m3,.panes[data-n="6"]:not(.maxed) .pane footer .thick,.panes[data-n="6"]:not(.maxed) .pane footer .archEdit{display:none}
   .hide-phone{display:none!important}
   .toolbar{order:10;border-bottom:0;border-top:1px solid var(--line)}
   .statusbar{order:11}
@@ -609,6 +615,7 @@ bdi.ui{color:var(--fg);font-weight:600;white-space:nowrap;background:var(--ink-3
         <button type="button" data-n="1" aria-pressed="false" data-en="1">١</button>
         <button type="button" data-n="2" aria-pressed="false" data-en="2">٢</button>
         <button type="button" data-n="4" aria-pressed="false" data-en="4">٤</button>
+        <button type="button" data-n="6" aria-pressed="false" data-en="6" title="كل العروض الستة معاً" aria-label="كل العروض الستة معاً">٦</button>
       </div>
     </div>
     <div class="archbar" id="archBar" hidden>
@@ -1403,7 +1410,7 @@ function startViewer(vol) {
   if (typeof fuReset === "function" && FU.items.length) fuReset();
   S.vol = vol; S.measures = []; S.pending = null; S.curve = null; S.pano = null; S.archDraft = []; S.curveVer++; S.panoVer++;
   S.implants = []; S.nerves = []; S.curNerve = -1; S.archZ = null; selectImplant(null); UNDO.length = 0; updateUndoBtn();
-  S.cur = { x: vol.nx >> 1, y: vol.ny >> 1, z: vol.nz >> 1 };
+  S.cur = { x: vol.nx >> 1, y: vol.ny >> 1, z: vol.nz >> 1 }; S.rot = 0;
   const P = percentiles(vol);
   S.presets = {
     // الأجهزة تخزّن القيم بإزاحات مختلفة (بعضها يجعل الهواء ≈ 31768 وليس صفراً)، فنحسب البداية من قاع المسح الفعلي
@@ -2357,9 +2364,11 @@ function howTo(view) {
     if (view === "pano") add("<b>انقر على أي سن</b> فيظهر <bdi class=\"tm\">Cross-section</bdi> له. زر <b>«تعديل Arch»</b> أسفلها يصحح مسار <bdi class=\"tm\">Dental arch</bdi>.", "<b>Tap any tooth</b> to show its cross-section. <b>“Edit arch”</b> below corrects the panoramic path.");
     else if (view === "cross") add("الشريط أسفلها <b>يمشي على طول <bdi class=\"tm\">Dental arch</bdi></b> من سن إلى سن. انقر على <bdi class=\"tm\">Panoramic</bdi> للقفز مباشرة إلى سن معين.", "Its slider <b>walks along the arch</b> tooth by tooth. Tap the panoramic to jump to a tooth.");
     else add("<b>انقر على أي نقطة</b> فتنتقل النوافذ الأخرى إلى نفس الموضع (الخطوط المتقطعة تُظهر مكانه).", "<b>Tap any point</b> and the other views jump to the same spot (the dashed lines show where).");
+    if (view === "axial") add("<b>اسحب الدائرة الصغيرة</b> على أحد الخطين لتدويرهما، فيصبح <bdi class=\"tm\">Coronal</bdi> و<bdi class=\"tm\">Sagittal</bdi> مقطعين مائلين (<bdi class=\"tm\">Oblique</bdi>) بنفس الزاوية، مثلاً على امتداد سن مائل. انقر الدائرة مرتين أو <b>↺ 0°</b> للرجوع.", "<b>Drag the small circle</b> on either line to rotate both; the coronal and sagittal views become oblique slices at that angle (e.g. along a tilted tooth). Double-tap the circle or <b>↺ 0°</b> to reset.");
+    if (view === "coronal" || view === "sagittal") add("يمكن جعل هذا المقطع <b>مائلاً</b>: اسحب الدائرة الصغيرة على خطوط <bdi class=\"tm\">Axial</bdi>.", "This slice can be made <b>oblique</b>: drag the small circle on the axial lines.");
   }
   add(t ? "<b>انقر مرتين</b> أو اضغط <b>⤢</b> لتكبير النافذة على الشاشة كلها، ومرة أخرى للرجوع." : "<b>انقر مرتين</b> أو <b>⤢</b> لتكبير النافذة على الشاشة كلها، ومرة أخرى للرجوع.", "<b>Double-tap</b> or <b>⤢</b> to fill the screen with this view; again to go back.");
-  add("القائمة أعلى النافذة تغيّر نوعها (Axial، Panoramic، Cross-section…). النافذة الحمراء هي النشطة.", "The menu at the top changes the view type (axial, panoramic, cross-section…). The red-framed view is the active one.");
+  add("القائمة أعلى النافذة تغيّر نوعها (Axial، Panoramic، Cross-section…). النافذة الحمراء هي النشطة. وزر <b>٦</b> في الشريط العلوي يعرض <b>العروض الستة معاً</b>.", "The menu at the top changes the view type (axial, panoramic, cross-section…). The red-framed view is the active one. The <b>6</b> button in the top bar shows <b>all six views at once</b>.");
   // الأداة الحالية
   const tool = { measure: ["<b>أداة القياس:</b> انقر نقطتين فتظهر المسافة بالملم.", "<b>Measure tool:</b> tap two points to get the distance in mm."],
     implant: ["<b>أداة الزرعة:</b> انقر على <bdi class=\"tm\">Cross-section</bdi> لوضع <bdi class=\"tm\">Implant</bdi>، اسحب وسطها لتحريكها، واسحب طرفها لتغيير <bdi class=\"tm\">Angulation</bdi>. اختر الشركة و<bdi class=\"tm\">Diameter</bdi> و<bdi class=\"tm\">Length</bdi> من البطاقة أسفل الشاشة. ولإضافة زرعة أخرى انقر على <bdi class=\"tm\">Panoramic</bdi> عند السن التالي ثم على مكان فارغ في <bdi class=\"tm\">Cross-section</bdi>.", "<b>Implant tool:</b> tap the cross-section to place an implant, drag its middle to move it and its tip to tilt it. Pick the company, diameter and length in the card below. To add another, tap the panoramic at the next tooth, then an empty spot on the cross-section."],
@@ -3856,6 +3865,7 @@ function fuSegments(p, F) {
 }
 function drawFusion(p) {
   if (!FU.show || !FU.items.length || !p.map) return;
+  if (rotOn() && (p.view === "coronal" || p.view === "sagittal")) return; // حدود الطبعة لا تُرسم بعد على المستويات المائلة
   const ctx = p.ctx;
   for (const F of FU.items) {
     if (!F.visible) continue;
@@ -4033,19 +4043,20 @@ function assignDefaultViews() {
   $("panes").classList.remove("maxed"); S.panes.forEach((p) => p.el.classList.remove("max"));
   if (S.nPanes === 1) S.panes[0].view = has ? "pano" : "axial";
   else if (S.nPanes === 2) { S.panes[0].view = has ? "pano" : "axial"; S.panes[1].view = has ? "cross" : "coronal"; }
+  else if (S.nPanes === 6) { const o6 = ["pano", "cross", d3 === "3d" ? "3d" : "axial", "axial", "coronal", "sagittal"]; if (o6[2] === "axial") o6[3] = "pano"; S.panes.forEach((p, i) => (p.view = o6[i])); }
   else S.panes.forEach((p, i) => (p.view = order[i]));
   S.panes.forEach((p) => resetView(p)); syncPaneUI();
 }
 function buildPanes(n) {
   S.nPanes = n; const host = $("panes"); host.dataset.n = n; host.innerHTML = "";
   const prev = S.panes; S.panes = [];
-  const defaults = ["axial", "coronal", "sagittal", "axial"];
+  const defaults = ["axial", "coronal", "sagittal", "axial", "pano", "cross"];
   for (let i = 0; i < n; i++) {
     const p = { i, view: (prev[i] && prev[i].view) || defaults[i], zoom: 1, panX: 0, panY: 0, key: "", lut: -1 };
     const el = document.createElement("section"); el.className = "pane"; el.dataset.i = i;
     el.innerHTML = `<header><select aria-label="${tr("نوع العرض", "View")}">${VIEW_LIST().map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select><span class="info"></span></header>
       <div class="stage"><canvas></canvas><div class="empty" hidden></div><button class="tipBtn" type="button" hidden aria-label="${tr("ما هذا؟", "What is this?")}">؟</button><div class="tipCard" hidden></div></div>
-      <footer dir="ltr"><button class="step" type="button" data-d="-1" aria-label="${tr("السابق", "Previous")}">‹</button><input type="range" min="0" max="1" value="0" aria-label="${tr("الشريحة", "Slice")}"><button class="step" type="button" data-d="1" aria-label="${tr("التالي", "Next")}">›</button><span class="lbl num"></span><select class="thick" aria-label="${tr("سماكة البانوراما", "Panoramic thickness")}" hidden><option value="5">5 ملم</option><option value="8">8 ملم</option><option value="12">12 ملم</option><option value="18">18 ملم</option></select><select class="m3" hidden aria-label="${tr("نمط العرض ثلاثي الأبعاد", "3D mode")}">${Object.keys(V3_MODES).map((k) => `<option value="${k}">${tr(...V3_MODES[k])}</option>`).join("")}</select><span style="flex:1"></span><button class="paneact archEdit" type="button" hidden>تعديل Arch</button><button class="paneact maxBtn" type="button" aria-label="${tr("تكبير النافذة", "Maximize pane")}">⤢</button></footer>`;
+      <footer dir="ltr"><button class="step" type="button" data-d="-1" aria-label="${tr("السابق", "Previous")}">‹</button><input type="range" min="0" max="1" value="0" aria-label="${tr("الشريحة", "Slice")}"><button class="step" type="button" data-d="1" aria-label="${tr("التالي", "Next")}">›</button><span class="lbl num"></span><select class="thick" aria-label="${tr("سماكة البانوراما", "Panoramic thickness")}" hidden><option value="5">5 ملم</option><option value="8">8 ملم</option><option value="12">12 ملم</option><option value="18">18 ملم</option></select><select class="m3" hidden aria-label="${tr("نمط العرض ثلاثي الأبعاد", "3D mode")}">${Object.keys(V3_MODES).map((k) => `<option value="${k}">${tr(...V3_MODES[k])}</option>`).join("")}</select><span style="flex:1"></span><button class="paneact rotReset" type="button" hidden>↺ 0°</button><button class="paneact archEdit" type="button" hidden>تعديل Arch</button><button class="paneact maxBtn" type="button" aria-label="${tr("تكبير النافذة", "Maximize pane")}">⤢</button></footer>`;
     host.appendChild(el);
     p.el = el; p.canvas = el.querySelector("canvas"); p.ctx = p.canvas.getContext("2d"); p.off = document.createElement("canvas");
     p.sel = el.querySelector("header select"); p.info = el.querySelector(".info"); p.slider = el.querySelector("input[type=range]"); p.lbl = el.querySelector(".lbl"); p.empty = el.querySelector(".empty"); p.thick = el.querySelector(".thick");
@@ -4057,6 +4068,7 @@ function buildPanes(n) {
     p.archEdit = el.querySelector(".archEdit"); p.archEdit.onclick = () => setTool("arch");
     p.m3 = el.querySelector(".m3"); p.m3.value = G3.mode; p.m3.onchange = () => { G3.mode = p.m3.value; G3.lastKey = ""; requestRender(); };
     p.maxBtn = el.querySelector(".maxBtn"); p.maxBtn.onclick = () => toggleMax(p);
+    p.rotReset = el.querySelector(".rotReset"); p.rotReset.onclick = () => { S.rot = 0; syncPaneUI(); requestRender(); };
     p.tipBtn = el.querySelector(".tipBtn"); p.tipCard = el.querySelector(".tipCard"); p.tipBtn.onclick = () => showTip(p);
     p.thick.onchange = () => { S.panoThick = +p.thick.value; if (S.curve) { buildPano(); syncPaneUI(); requestRender(); } };
     attachPointer(p);
@@ -4107,12 +4119,15 @@ function syncPaneUI() {
     [...p.m3.options].forEach((o) => (o.textContent = tr(...V3_MODES[o.value]))); p.m3.value = G3.mode; p.m3.hidden = p.view !== "3d";
     p.maxBtn.hidden = S.nPanes < 2; p.maxBtn.textContent = p.el.classList.contains("max") ? "⤡" : "⤢";
     p.sel.value = p.view; p.el.classList.toggle("active", p.i === S.active && S.nPanes > 1);
+    p.el.querySelector(".stage").dataset.vn = VN(p.view) + (rotOn() && (p.view === "coronal" || p.view === "sagittal") ? " " + rotTxt() : "");
+    p.rotReset.hidden = !rotOn() || !["axial", "coronal", "sagittal"].includes(p.view); p.rotReset.title = tr("إلغاء التدوير", "Reset rotation");
     const needCurve = (p.view === "pano" || p.view === "cross") && !S.curve;
     p.empty.hidden = !needCurve;
     if (needCurve) p.empty.innerHTML = `<div>${tr("لم يُرسم قوس الأسنان بعد.", "The dental arch has not been drawn yet.")}</div><button class="btn" type="button" data-act="arch">${tr("ارسم Arch", "Draw arch")}</button>`;
     const b = p.empty.querySelector("[data-act=arch]"); if (b) b.onclick = () => { switchToAxialForArch(); setTool("arch"); };
     let max = 0, val = 0;
     if (p.view === "axial") { max = v.nz - 1; val = S.cur.z; }
+    else if ((p.view === "coronal" || p.view === "sagittal") && rotOn()) { const r = rotSlider(p.view); max = r.max; val = r.val; }
     else if (p.view === "coronal") { max = v.ny - 1; val = S.cur.y; }
     else if (p.view === "sagittal") { max = v.nx - 1; val = S.cur.x; }
     else if (p.view === "cross" && S.curve) { max = S.curve.L - 1; val = Math.round(S.crossS); }
@@ -4132,6 +4147,7 @@ function syncPaneUI() {
 function setSliceFromSlider(p, val) {
   const v = S.vol;
   if (p.view === "axial") S.cur.z = clamp(val, 0, v.nz - 1);
+  else if ((p.view === "coronal" || p.view === "sagittal") && rotOn()) rotSliderSet(p.view, val);
   else if (p.view === "coronal") S.cur.y = clamp(val, 0, v.ny - 1);
   else if (p.view === "sagittal") S.cur.x = clamp(val, 0, v.nx - 1);
   else if (p.view === "cross" && S.curve) { S.crossS = clamp(val, 0, S.curve.L - 1); const i = Math.round(S.crossS); S.cur.x = Math.round(S.curve.X[i]); S.cur.y = Math.round(S.curve.Y[i]); }
@@ -4140,7 +4156,7 @@ function setSliceFromSlider(p, val) {
 }
 function stepSlice(p, d) {
   const v = S.vol; let val;
-  if (p.view === "axial") val = S.cur.z + d; else if (p.view === "coronal") val = S.cur.y + d; else if (p.view === "sagittal") val = S.cur.x + d;
+  if (p.view === "axial") val = S.cur.z + d; else if ((p.view === "coronal" || p.view === "sagittal") && rotOn()) val = rotSlider(p.view).val + d; else if (p.view === "coronal") val = S.cur.y + d; else if (p.view === "sagittal") val = S.cur.x + d;
   else if (p.view === "cross") val = Math.round(S.crossS) + d * Math.max(1, Math.round(1 / v.sx)); // خطوة 1 ملم
   else if (p.view === "3d") val = G3.clip + d * 5;
   else return;
@@ -4153,11 +4169,13 @@ function viewImage(p) {
   switch (p.view) {
     case "axial": return { key: "a" + c.z, w: v.nx, h: v.ny, data: v.slices[c.z], sx: v.sx, sy: v.sy, flipH: S.flipX, flipV: S.flipY };
     case "coronal": {
+      if (rotOn()) { const key = "co" + c.x + "," + c.y + ":" + S.rot.toFixed(4); if (p.key === key && p.img) return p.img; const o = obliqueImage("c"); return { key, w: o.w, h: o.h, data: o.data, sx: v.sx, sy: v.sz, flipH: S.flipX, flipV: false, t0: o.t0 }; }
       const key = "c" + c.y; if (p.key === key && p.img) return p.img;
       const d = new Uint16Array(v.nx * v.nz); for (let r = 0; r < v.nz; r++) d.set(v.slices[v.nz - 1 - r].subarray(c.y * v.nx, c.y * v.nx + v.nx), r * v.nx);
       return { key, w: v.nx, h: v.nz, data: d, sx: v.sx, sy: v.sz, flipH: S.flipX, flipV: false };
     }
     case "sagittal": {
+      if (rotOn()) { const key = "so" + c.x + "," + c.y + ":" + S.rot.toFixed(4); if (p.key === key && p.img) return p.img; const o = obliqueImage("s"); return { key, w: o.w, h: o.h, data: o.data, sx: v.sy, sy: v.sz, flipH: S.flipY, flipV: false, t0: o.t0 }; }
       const key = "s" + c.x; if (p.key === key && p.img) return p.img;
       const d = new Uint16Array(v.ny * v.nz); for (let r = 0; r < v.nz; r++) { const s = v.slices[v.nz - 1 - r], o = r * v.ny; for (let y = 0; y < v.ny; y++) d[o + y] = s[y * v.nx + c.x]; }
       return { key, w: v.ny, h: v.nz, data: d, sx: v.sy, sy: v.sz, flipH: S.flipY, flipV: false };
@@ -4212,13 +4230,15 @@ function drawPane(p) {
   drawOverlays(p);
   // معلومات النافذة
   const v = S.vol;
-  p.info.textContent = p.view === "axial" ? tr("ارتفاع ", "Height ") + fmt1(S.cur.z * v.sz) + tr(" ملم", " mm") : p.view === "coronal" ? tr("عمق ", "Depth ") + fmt1(S.cur.y * v.sy) + tr(" ملم", " mm") : p.view === "sagittal" ? tr("عرض ", "Width ") + fmt1(S.cur.x * v.sx) + tr(" ملم", " mm") : p.view === "pano" ? tr("طول القوس ", "Arch length ") + fmt1(S.curve.L * v.sx) + tr(" ملم", " mm") : tr("عمودي على القوس", "Perpendicular to the arch");
+  p.info.textContent = rotOn() && (p.view === "coronal" || p.view === "sagittal") ? tr("مائل ", "Oblique ") + rotTxt() : p.view === "axial" ? tr("ارتفاع ", "Height ") + fmt1(S.cur.z * v.sz) + tr(" ملم", " mm") + (rotOn() ? " · " + rotTxt() : "") : p.view === "coronal" ? tr("عمق ", "Depth ") + fmt1(S.cur.y * v.sy) + tr(" ملم", " mm") : p.view === "sagittal" ? tr("عرض ", "Width ") + fmt1(S.cur.x * v.sx) + tr(" ملم", " mm") : p.view === "pano" ? tr("طول القوس ", "Arch length ") + fmt1(S.curve.L * v.sx) + tr(" ملم", " mm") : tr("عمودي على القوس", "Perpendicular to the arch");
 }
 function toScreen(p, u, v) { const m = p.map; const uu = m.fh ? m.w - u : u, vv = m.fv ? m.h - v : v; return [m.ox + uu / m.w * m.dw, m.oy + vv / m.h * m.dh]; }
 function toImage(p, X, Y) { const m = p.map; let u = (X - m.ox) / m.dw * m.w, v = (Y - m.oy) / m.dh * m.h; if (m.fh) u = m.w - u; if (m.fv) v = m.h - v; return [u, v]; }
 
 function measureKey(p) {
-  if (p.view === "axial") return "a" + S.cur.z; if (p.view === "coronal") return "c" + S.cur.y; if (p.view === "sagittal") return "s" + S.cur.x;
+  if (p.view === "axial") return "a" + S.cur.z;
+  if (rotOn() && (p.view === "coronal" || p.view === "sagittal")) return p.view[0] + "o" + S.cur.x + "," + S.cur.y + ":" + S.rot.toFixed(3);
+  if (p.view === "coronal") return "c" + S.cur.y; if (p.view === "sagittal") return "s" + S.cur.x;
   if (p.view === "pano") return "p" + S.curveVer; if (p.view === "cross") return "x" + S.curveVer + ":" + Math.round(S.crossS); return "";
 }
 function line(ctx, pts, color, w = 1.25, dash = null) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore(); }
@@ -4232,9 +4252,12 @@ function drawOverlays(p) {
   const CUR = "rgba(76,201,192,.55)", MEAS = "#ffc94a", RED = "#e3343c";
   const T = (u, vv) => toScreen(p, u, vv);
   // خطوط التقاطع
-  if (p.view === "axial") { line(ctx, [T(c.x + .5, 0), T(c.x + .5, m.h)], CUR, 1, [4, 4]); line(ctx, [T(0, c.y + .5), T(m.w, c.y + .5)], CUR, 1, [4, 4]); }
-  if (p.view === "coronal") { line(ctx, [T(c.x + .5, 0), T(c.x + .5, m.h)], CUR, 1, [4, 4]); line(ctx, [T(0, v.nz - 1 - c.z + .5), T(m.w, v.nz - 1 - c.z + .5)], CUR, 1, [4, 4]); }
-  if (p.view === "sagittal") { line(ctx, [T(c.y + .5, 0), T(c.y + .5, m.h)], CUR, 1, [4, 4]); line(ctx, [T(0, v.nz - 1 - c.z + .5), T(m.w, v.nz - 1 - c.z + .5)], CUR, 1, [4, 4]); }
+  if (p.view === "axial") {
+    if (rotOn()) { const { e1, e2 } = rotAxes(); for (const e of [e1, e2]) { const [a, b] = lineRange(c.x, c.y, e[0], e[1], v.nx, v.ny); line(ctx, [T(c.x + .5 + a * e[0], c.y + .5 + a * e[1]), T(c.x + .5 + b * e[0], c.y + .5 + b * e[1])], CUR, 1, [4, 4]); } }
+    else { line(ctx, [T(c.x + .5, 0), T(c.x + .5, m.h)], CUR, 1, [4, 4]); line(ctx, [T(0, c.y + .5), T(m.w, c.y + .5)], CUR, 1, [4, 4]); }
+  }
+  if (p.view === "coronal") { const ux = m.img.t0 != null ? -m.img.t0 + .5 : c.x + .5; line(ctx, [T(ux, 0), T(ux, m.h)], CUR, 1, [4, 4]); line(ctx, [T(0, v.nz - 1 - c.z + .5), T(m.w, v.nz - 1 - c.z + .5)], CUR, 1, [4, 4]); }
+  if (p.view === "sagittal") { const uy = m.img.t0 != null ? -m.img.t0 + .5 : c.y + .5; line(ctx, [T(uy, 0), T(uy, m.h)], CUR, 1, [4, 4]); line(ctx, [T(0, v.nz - 1 - c.z + .5), T(m.w, v.nz - 1 - c.z + .5)], CUR, 1, [4, 4]); }
   if (p.view === "pano" || p.view === "cross") line(ctx, [T(0, v.nz - 1 - c.z + .5), T(m.w, v.nz - 1 - c.z + .5)], CUR, 1, [4, 4]);
   // القوس على المقطع المحوري
   if (p.view === "axial" && S.curve && S.tool !== "arch") {
@@ -4311,11 +4334,59 @@ function drawOverlays(p) {
     const A = T(S.pending.a[0], S.pending.a[1]); ctx.fillStyle = MEAS; ctx.beginPath(); ctx.arc(A[0], A[1], 4.5, 0, 7); ctx.fill();
     if (p.hover) { line(ctx, [A, p.hover], MEAS, 1.5, [5, 4]); const [u, vv] = toImage(p, p.hover[0], p.hover[1]); label(ctx, (A[0] + p.hover[0]) / 2, (A[1] + p.hover[1]) / 2 - 14, fmt1(mmDist(p.view, S.pending.a, [u, vv])) + tr(" ملم", " mm"), MEAS); }
   }
+  if (p.view === "axial" && S.tool === "browse") drawRotHandles(p);
   // مسطرة 10 ملم
   let mmBar = 10; while (mmBar * m.sc < 40) mmBar *= 2; while (mmBar * m.sc > 160 && mmBar > 1) mmBar /= 2;
   const L = mmBar * m.sc, bx = 12, by = p.ch - 14;
   line(ctx, [[bx, by - 5], [bx, by], [bx + L, by], [bx + L, by - 5]], "rgba(232,236,242,.85)", 1.5);
   ctx.save(); ctx.font = "500 11.5px 'IBM Plex Mono', monospace"; ctx.direction = S.lang === "en" ? "ltr" : "rtl"; ctx.fillStyle = "rgba(232,236,242,.85)"; ctx.textAlign = "left"; ctx.fillText(mmBar + tr(" ملم", " mm"), bx + L + 6, by + 1); ctx.restore();
+}
+/* ---------- تدوير مستويي Coronal و Sagittal حول المحور العمودي (Oblique MPR) ---------- */
+const rotOn = () => Math.abs(S.rot || 0) > 1e-4;
+const rotDeg = () => Math.round((S.rot || 0) * 180 / Math.PI);
+const rotTxt = () => (rotDeg() < 0 ? "↺ " : "↻ ") + Math.abs(rotDeg()) + "°";
+function rotAxes() { const a = S.rot || 0, c = Math.cos(a), s = Math.sin(a); return { e1: [c, s], e2: [-s, c] }; }
+function lineRange(x0, y0, dx, dy, nx, ny) { // مدى t الذي يبقى فيه الخط (x0+t·dx, y0+t·dy) داخل الحجم
+  let t0 = -1e9, t1 = 1e9;
+  for (const [q, d, n] of [[x0, dx, nx], [y0, dy, ny]]) {
+    if (Math.abs(d) < 1e-9) { if (q < 0 || q > n - 1) return [0, -1]; continue; }
+    let a = -q / d, b = (n - 1 - q) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+  }
+  return [Math.ceil(t0 - 1e-6), Math.floor(t1 + 1e-6)];
+}
+function obliqueImage(which) {
+  const v = S.vol, c = S.cur, { e1, e2 } = rotAxes(), e = which === "c" ? e1 : e2;
+  const [t0, t1] = lineRange(c.x, c.y, e[0], e[1], v.nx, v.ny), W = Math.max(1, t1 - t0 + 1), idx = new Int32Array(W);
+  for (let k = 0; k < W; k++) { const t = t0 + k, x = Math.round(c.x + t * e[0]), y = Math.round(c.y + t * e[1]); idx[k] = x >= 0 && y >= 0 && x < v.nx && y < v.ny ? y * v.nx + x : -1; }
+  const d = new Uint16Array(W * v.nz);
+  for (let r = 0; r < v.nz; r++) { const sl = v.slices[v.nz - 1 - r], o = r * W; for (let k = 0; k < W; k++) { const j = idx[k]; d[o + k] = j >= 0 ? sl[j] : 0; } }
+  return { w: W, h: v.nz, data: d, t0 };
+}
+function rotNormal(view) { const { e1, e2 } = rotAxes(); return view === "coronal" ? e2 : e1; } // المستوى التاجي يمتد على e1 فيتحرك على e2، والسهمي بالعكس
+function rotSlider(view) { const v = S.vol, R = Math.ceil(Math.hypot(v.nx, v.ny) / 2), n = rotNormal(view); const d = (S.cur.x - (v.nx - 1) / 2) * n[0] + (S.cur.y - (v.ny - 1) / 2) * n[1]; return { max: 2 * R, val: clamp(Math.round(d) + R, 0, 2 * R), R }; }
+function rotSliderSet(view, val) {
+  const v = S.vol, r = rotSlider(view), n = rotNormal(view), dd = (val - r.R) - ((S.cur.x - (v.nx - 1) / 2) * n[0] + (S.cur.y - (v.ny - 1) / 2) * n[1]);
+  S.cur.x = clamp(Math.round(S.cur.x + dd * n[0]), 0, v.nx - 1); S.cur.y = clamp(Math.round(S.cur.y + dd * n[1]), 0, v.ny - 1);
+}
+function rotHandles() { // مقبض على طرف كل خط في المقطع المحوري
+  const v = S.vol, c = S.cur, { e1, e2 } = rotAxes(), out = [];
+  for (const [which, e] of [["c", e1], ["s", e2]]) { const [, b] = lineRange(c.x, c.y, e[0], e[1], v.nx, v.ny); const t = Math.max(8, Math.min(b - 6, 0.36 * Math.min(v.nx, v.ny))); out.push({ which, u: c.x + .5 + t * e[0], v: c.y + .5 + t * e[1] }); }
+  return out;
+}
+function drawRotHandles(p) {
+  const ctx = p.ctx;
+  for (const h of rotHandles()) {
+    const [X, Y] = toScreen(p, h.u, h.v);
+    ctx.save(); ctx.fillStyle = "rgba(76,201,192,.9)"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 8, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#0b1d1c"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(X, Y, 4, -2.4, 1.2); ctx.stroke(); ctx.restore();
+  }
+  if (rotOn()) { const c = S.cur, [X, Y] = toScreen(p, c.x + .5, c.y + .5); label(ctx, X, Y - 22, rotTxt(), "#4cc9c0"); }
+}
+function hitRotHandle(p, P) {
+  if (!S.vol || p.view !== "axial" || S.tool !== "browse" || !p.map) return null;
+  const R = isTouchUI() ? 24 : 14;
+  for (const h of rotHandles()) { const [X, Y] = toScreen(p, h.u, h.v); if (Math.hypot(X - P[0], Y - P[1]) < R) return h; }
+  return null;
 }
 function viewSpacing(view) { const v = S.vol; if (view === "axial") return [v.sx, v.sy]; if (view === "sagittal") return [v.sy, v.sz]; return [v.sx, v.sz]; }
 function mmDist(view, a, b) { const [sx, sy] = viewSpacing(view); return Math.hypot((b[0] - a[0]) * sx, (b[1] - a[1]) * sy); }
@@ -4332,6 +4403,7 @@ function attachPointer(p) {
     if (S.active !== p.i) { S.active = p.i; syncPaneUI(); }
     if (pts.size === 1) {
       g = { start: pos(e), last: pos(e), moved: false, t: performance.now(), win: { ...(p.view === "pano" ? S.winPano : S.win) } };
+      const rh = hitRotHandle(p, pos(e)); if (rh) g.rot = { which: rh.which };
       if (S.tool === "nerve" && p.map && S.curve) {
         const hit = hitCanalPoint(p, pos(e));
         if (hit) g.ndrag = { n: hit.n, idx: hit.idx, o0: nearestOnCurve(hit.n.pts[hit.idx][0], hit.n.pts[hit.idx][1]).o };
@@ -4360,6 +4432,13 @@ function attachPointer(p) {
     if (!g.moved && Math.hypot(P[0] - g.start[0], P[1] - g.start[1]) > 7) g.moved = true;
     g.last = P;
     if (!g.moved) return;
+    if (g.rot) { // تدوير الخطين حول نقطة التقاطع
+      const [u, vv] = toImage(p, P[0], P[1]); let a = Math.atan2(vv - (S.cur.y + .5), u - (S.cur.x + .5));
+      if (g.rot.which === "s") a -= Math.PI / 2;
+      a = Math.atan2(Math.sin(a), Math.cos(a)); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
+      if (Math.abs(a) < 2 * Math.PI / 180) a = 0;
+      S.rot = a; syncPaneUI(); requestRender(); return;
+    }
     if (p.view === "3d") { G3.yaw -= dx * 0.01; G3.pitch = clamp(G3.pitch + dy * 0.008, -1.45, 1.45); G3.interacting = true; requestRender(); return; }
     if (g.ndrag) { // سحب نقطة قناة: في البانوراما يتغير الموضع والارتفاع، وفي المقطع العرضي العمق والارتفاع
       const nd = g.ndrag, v = S.vol, c = S.curve, [u, vv] = toImage(p, P[0], P[1]);
@@ -4393,6 +4472,7 @@ function attachPointer(p) {
     const P = pts.get(e.pointerId); pts.delete(e.pointerId);
     if (g && g.drag && g.moved) updatePlan();
     if (g && g.ndrag && g.moved) { updatePlan(); updateSheet(); updateNerveBar(); }
+    if (g && g.rot && !g.moved) { const now = performance.now(); if (p.lastRotTap && now - p.lastRotTap < 350) { S.rot = 0; syncPaneUI(); requestRender(); p.lastRotTap = 0; } else p.lastRotTap = now; g = pts.size ? g : null; return; }
     if (g && !g.moved && !g.pinch && P) {
       const now = performance.now();
       if ((S.tool === "browse" || p.view === "3d") && p.lastTap && now - p.lastTap < 300) { toggleMax(p); p.lastTap = 0; }
@@ -4464,6 +4544,10 @@ function onTap(p, P) {
   if (S.sel !== null) selectImplant(null);
   // تصفح: انقل نقطة التقاطع
   if (p.view === "axial") { S.cur.x = clamp(Math.round(u), 0, v.nx - 1); S.cur.y = clamp(Math.round(vv), 0, v.ny - 1); }
+  else if ((p.view === "coronal" || p.view === "sagittal") && rotOn() && p.map.img.t0 != null) {
+    const { e1, e2 } = rotAxes(), e = p.view === "coronal" ? e1 : e2, t = Math.round(u - .5) + p.map.img.t0;
+    S.cur.x = clamp(Math.round(S.cur.x + t * e[0]), 0, v.nx - 1); S.cur.y = clamp(Math.round(S.cur.y + t * e[1]), 0, v.ny - 1); S.cur.z = zFromRow(vv);
+  }
   else if (p.view === "coronal") { S.cur.x = clamp(Math.round(u), 0, v.nx - 1); S.cur.z = zFromRow(vv); }
   else if (p.view === "sagittal") { S.cur.y = clamp(Math.round(u), 0, v.ny - 1); S.cur.z = zFromRow(vv); }
   else if (p.view === "pano" && S.curve) { S.crossS = clamp(u, 0, S.curve.L - 1); const i = Math.round(S.crossS); S.cur.x = Math.round(S.curve.X[i]); S.cur.y = Math.round(S.curve.Y[i]); S.cur.z = zFromRow(vv); }
@@ -4522,6 +4606,7 @@ function plural(n, one, two, few, many) { if (S.lang === "en") return n + (n ===
 function whereText(p) {
   const v = S.vol;
   if (p.view === "axial") return { ar: "محوري · شريحة " + (S.cur.z + 1), en: "Axial · slice " + (S.cur.z + 1) };
+  if (rotOn() && (p.view === "coronal" || p.view === "sagittal")) return { ar: (p.view === "coronal" ? "تاجي" : "سهمي") + " مائل " + rotTxt(), en: "Oblique " + VN(p.view) + " " + rotTxt() };
   if (p.view === "coronal") return { ar: "تاجي · شريحة " + (S.cur.y + 1), en: "Coronal · slice " + (S.cur.y + 1) };
   if (p.view === "sagittal") return { ar: "سهمي · شريحة " + (S.cur.x + 1), en: "Sagittal · slice " + (S.cur.x + 1) };
   if (p.view === "pano") return { ar: "بانوراما", en: "Panoramic" };
