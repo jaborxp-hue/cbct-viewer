@@ -615,6 +615,7 @@ bdi.ui{color:var(--fg);font-weight:600;white-space:nowrap;background:var(--ink-3
       </select>
       <button class="iconbtn" type="button" id="btnWL" aria-expanded="false" title="السطوع والتباين"><span aria-hidden="true">☀︎</span><span class="hide-phone" data-en=" Brightness"> السطوع</span></button>
       <button class="iconbtn" type="button" id="btnFuse" aria-pressed="false" aria-expanded="false" title="دمج الطبعة الرقمية مع الأشعة"><span aria-hidden="true">◐</span><span class="hide-phone" data-en=" Scan fusion"> دمج الطبعة</span></button>
+      <button class="iconbtn" type="button" id="btnShow" aria-expanded="false" title="إظهار أو إخفاء الأرقام والتفاصيل"><span aria-hidden="true">👁</span><span class="hide-phone" data-en=" Details"> التفاصيل</span></button>
       <button class="iconbtn" type="button" id="btnMeasures"><span data-en="Plan">الخطة</span> <span class="num" id="mCount">0</span></button>
       <span class="sep layoutSeg"></span>
       <div class="seg layoutSeg" role="group" aria-label="عدد النوافذ" id="layoutSeg">
@@ -821,6 +822,15 @@ bdi.ui{color:var(--fg);font-weight:600;white-space:nowrap;background:var(--ink-3
     <button class="iconbtn" type="button" id="wlClose" data-en="Done">تم</button>
   </div>
   <p class="fine" style="margin:0" data-en="Applies to all views. Pick a preset from the list (Teeth &amp; bone, Bone…) and fine-tune here.">يُطبّق على كل النوافذ. اختر من القائمة (أسنان وعظم، عظم…) ثم اضبط هنا بدقة.</p>
+</div>
+<div class="wlPop" id="showPop" hidden role="dialog" aria-label="ما يظهر على الصور">
+  <b data-en="What shows on the images">ما يظهر على الصور</b>
+  <label class="toggle"><span data-en="Implant sizes and numbers">مقاسات الزرعات وأرقامها</span><input type="checkbox" data-show="labels"></label>
+  <label class="toggle"><span data-en="Bone thickness around the implant">سماكة العظم حول الزرعة</span><input type="checkbox" data-show="bone"></label>
+  <label class="toggle"><span data-en="Warnings (canal, thin bone…)">المحاذير (القناة، العظم الرقيق…)</span><input type="checkbox" data-show="warn"></label>
+  <label class="toggle"><span data-en="Measurements">القياسات</span><input type="checkbox" data-show="meas"></label>
+  <div class="wlAct"><span style="flex:1"></span><button class="iconbtn" type="button" id="showClose" data-en="Done">تم</button></div>
+  <p class="fine" style="margin:0" data-en="Hiding only affects the display: nothing is deleted from the plan.">الإخفاء للعرض فقط، ولا يُحذف شيء من الخطة.</p>
 </div>
 <div class="wlPop fusePop" id="fusePop" hidden role="dialog" aria-label="دمج الطبعة مع الأشعة">
   <b data-en="Fuse the intraoral scan with the CBCT">دمج الطبعة الرقمية مع الأشعة</b>
@@ -2402,9 +2412,10 @@ function howTo(view) {
     if (view === "coronal" || view === "sagittal") add("يمكن جعل هذا المقطع <b>مائلاً</b>: اسحب الدائرة الصغيرة على خطوط <bdi class=\"tm\">Axial</bdi>.", "This slice can be made <b>oblique</b>: drag the small circle on the axial lines.");
   }
   add(t ? "<b>انقر مرتين</b> أو اضغط <b>⤢</b> لتكبير النافذة على الشاشة كلها، ومرة أخرى للرجوع." : "<b>انقر مرتين</b> أو <b>⤢</b> لتكبير النافذة على الشاشة كلها، ومرة أخرى للرجوع.", "<b>Double-tap</b> or <b>⤢</b> to fill the screen with this view; again to go back.");
+  add("<b>القياسات:</b> اسحب طرف أي قياس لتحريكه، وانقر على رقمه ثم ✕ لحذفه. <b>الزرعات:</b> اسحبها في <bdi class=\"tm\">Cross-section</bdi> أو <bdi class=\"tm\">Panoramic</bdi> أو <bdi class=\"tm\">Axial</bdi>. وزر <b>👁 التفاصيل</b> يُظهر أو يُخفي الأرقام وسماكة العظم والمحاذير.", "<b>Measurements:</b> drag an end to move it; tap its number, then ✕, to delete it. <b>Implants:</b> drag them on the cross-section, panoramic or axial view. The <b>👁 Details</b> button shows or hides numbers, bone thickness and warnings.");
   add("القائمة أعلى النافذة تغيّر نوعها (Axial، Panoramic، Cross-section…). النافذة الحمراء هي النشطة. وزر <b>٦</b> في الشريط العلوي يعرض <b>العروض الستة معاً</b>.", "The menu at the top changes the view type (axial, panoramic, cross-section…). The red-framed view is the active one. The <b>6</b> button in the top bar shows <b>all six views at once</b>.");
   // الأداة الحالية
-  const tool = { measure: ["<b>أداة القياس:</b> انقر نقطتين فتظهر المسافة بالملم.", "<b>Measure tool:</b> tap two points to get the distance in mm."],
+  const tool = { measure: ["<b>أداة القياس:</b> انقر نقطتين فتظهر المسافة بالملم. <b>اسحب أي طرف</b> لتحريكه، و<b>انقر على الرقم</b> ثم ✕ الحمراء لحذف القياس.", "<b>Measure tool:</b> tap two points to get the distance in mm. <b>Drag either end</b> to move it; <b>tap the number</b>, then the red ✕, to delete it."],
     implant: ["<b>أداة الزرعة:</b> انقر على <bdi class=\"tm\">Cross-section</bdi> لوضع <bdi class=\"tm\">Implant</bdi>، اسحب وسطها لتحريكها، واسحب طرفها لتغيير <bdi class=\"tm\">Angulation</bdi>. اختر الشركة و<bdi class=\"tm\">Diameter</bdi> و<bdi class=\"tm\">Length</bdi> من البطاقة أسفل الشاشة. ولإضافة زرعة أخرى انقر على <bdi class=\"tm\">Panoramic</bdi> عند السن التالي ثم على مكان فارغ في <bdi class=\"tm\">Cross-section</bdi>.", "<b>Implant tool:</b> tap the cross-section to place an implant, drag its middle to move it and its tip to tilt it. Pick the company, diameter and length in the card below. To add another, tap the panoramic at the next tooth, then an empty spot on the cross-section."],
     nerve: ["<b>أداة القناة:</b> انقر نقاطاً على مسار <bdi class=\"tm\">Mandibular canal</bdi> في <bdi class=\"tm\">Panoramic</bdi>، ثم «تتبّع ذكي» يكمل المسار.", "<b>Canal tool:</b> tap points along the canal on the panoramic, then “Smart trace” completes it."],
     wl: ["<b>ضبط السطوع:</b> اسحب أفقياً للتباين <bdi class=\"tm\">Window width</bdi> وعمودياً للسطوع <bdi class=\"tm\">Window level</bdi>.", "<b>Brightness drag:</b> drag sideways for contrast and up/down for brightness."] }[S.tool];
@@ -4337,20 +4348,21 @@ function drawOverlays(p) {
   }
   // الزرعات
   if (S.curve) for (const imp of S.implants) {
-    const isSel = S.sel === imp.id, col = implantColor(imp), i = curveIdx(imp.s);
+    const isSel = S.sel === imp.id, col = S.show.warn ? implantColor(imp) : IMP, i = curveIdx(imp.s);
     if (p.view === "cross") {
       const near = Math.abs(i - curveIdx(S.crossS)) * v.sx; if (near > imp.D / 2 + 0.3) continue;
       const hw = m.img.hw, map = (o, z) => T(hw + o / v.sx + .5, v.nz - 1 - z / v.sz + .5);
       drawImplant(ctx, map, imp, imp.o, imp.z, imp.a, imp.L, { color: col, sel: isSel, alpha: near < 0.6 * v.sx + 1e-6 ? 1 : 0.45 });
       const pf = implantPlatform(imp), lp = map(pf[0] + Math.sin(imp.a) * 1.6, pf[1] + Math.cos(imp.a) * 1.6);
-      label(ctx, lp[0], lp[1], implantLabel(imp, true), col === BAD ? BAD : "#cfe0ff");
-      if (isSel && near < 0.6 * v.sx + 1e-6) drawBoneOverlay(p, imp, map);
-      if (isSel && S.tool === "implant") { const ap = implantApex(imp), [X, Y] = map(ap[0], ap[1]); ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      if (S.show.labels) label(ctx, lp[0], lp[1], implantLabel(imp, true), col === BAD ? BAD : "#cfe0ff");
+      if (isSel && S.show.bone && near < 0.6 * v.sx + 1e-6) drawBoneOverlay(p, imp, map);
+      if (S.show.warn && near < 0.6 * v.sx + 1e-6) { const w = implantWarnings(imp); if (w.length) { const ap = implantApex(imp), q = map(ap[0] - Math.sin(imp.a) * 2.4, ap[1] - Math.cos(imp.a) * 2.4); label(ctx, q[0], q[1], "⚠ " + w[0] + (w.length > 1 ? " +" + (w.length - 1) : ""), "#ffb3b3", "rgba(60,0,0,.8)"); } }
+      if (isSel && (S.tool === "implant" || S.tool === "browse")) { const ap = implantApex(imp), [X, Y] = map(ap[0], ap[1]); ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
     } else if (p.view === "pano") {
       const ca = Math.cos(imp.a), Lp = Math.max(imp.D * 1.2, imp.L * Math.abs(ca));
       const map = (h, z) => T(i + h / v.sx + .5, v.nz - 1 - z / v.sz + .5);
       drawImplant(ctx, map, imp, 0, imp.z, ca >= 0 ? 0 : Math.PI, Lp, { color: col, sel: isSel });
-      const top = map(0, imp.z + Math.sign(ca || 1) * (Lp / 2 + 2.2)); label(ctx, top[0], top[1], arNum(imp.n), col === BAD ? BAD : "#cfe0ff");
+      if (S.show.labels) { const top = map(0, imp.z + Math.sign(ca || 1) * (Lp / 2 + 2.2)); label(ctx, top[0], top[1], arNum(imp.n), col === BAD ? BAD : "#cfe0ff"); }
     } else if (p.view === "axial") {
       const ca = Math.cos(imp.a); if (Math.abs(ca) < 0.05) continue;
       const l = (c.z * v.sz - imp.z) / ca; if (Math.abs(l) > imp.L / 2) continue;
@@ -4359,11 +4371,15 @@ function drawOverlays(p) {
     }
   }
   // القياسات
-  const key = measureKey(p);
-  for (const ms of S.measures) if (ms.view === p.view && ms.key === key) {
-    const A = T(ms.a[0], ms.a[1]), B = T(ms.b[0], ms.b[1]); line(ctx, [A, B], MEAS, 2);
-    [A, B].forEach(([X, Y]) => { ctx.fillStyle = MEAS; ctx.beginPath(); ctx.arc(X, Y, 3.5, 0, 7); ctx.fill(); });
-    label(ctx, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - 14, fmt1(measureMM(ms)) + tr(" ملم", " mm"), MEAS);
+  const key = measureKey(p); p._mui = [];
+  if (S.show.meas) for (const ms of S.measures) if (ms.view === p.view && ms.key === key) {
+    const A = T(ms.a[0], ms.a[1]), B = T(ms.b[0], ms.b[1]), sel = S.selMeas === ms.id; line(ctx, [A, B], MEAS, sel ? 2.8 : 2);
+    [A, B].forEach(([X, Y]) => { ctx.save(); ctx.fillStyle = MEAS; ctx.beginPath(); ctx.arc(X, Y, sel ? 7 : 4, 0, 7); ctx.fill(); if (sel) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); } ctx.restore(); });
+    const txt = fmt1(measureMM(ms)) + tr(" ملم", " mm"), lx = (A[0] + B[0]) / 2, ly = (A[1] + B[1]) / 2 - 14, w = txt.length * 7.4 + 14;
+    label(ctx, lx, ly, txt, MEAS, sel ? "rgba(70,52,0,.92)" : undefined);
+    const ui = { ms, A, B, lx, ly, w };
+    if (sel) { const dx = lx + w / 2 + 14, dy = ly; ctx.save(); ctx.fillStyle = "#e3343c"; ctx.beginPath(); ctx.arc(dx, dy, 11, 0, 7); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx - 4, dy - 4); ctx.lineTo(dx + 4, dy + 4); ctx.moveTo(dx + 4, dy - 4); ctx.lineTo(dx - 4, dy + 4); ctx.stroke(); ctx.restore(); ui.del = [dx, dy]; }
+    p._mui.push(ui);
   }
   if (S.pending && S.pending.view === p.view && S.pending.key === key) {
     const A = T(S.pending.a[0], S.pending.a[1]); ctx.fillStyle = MEAS; ctx.beginPath(); ctx.arc(A[0], A[1], 4.5, 0, 7); ctx.fill();
@@ -4439,11 +4455,17 @@ function attachPointer(p) {
     if (pts.size === 1) {
       g = { start: pos(e), last: pos(e), moved: false, t: performance.now(), win: { ...(p.view === "pano" ? S.winPano : S.win) } };
       const rh = hitRotHandle(p, pos(e)); if (rh) g.rot = { which: rh.which };
+      const canEdit = S.tool !== "arch" && S.tool !== "nerve" && S.tool !== "wl";
+      const mh = !rh && canEdit && p.map ? hitMeasure(p, pos(e)) : null;
+      if (mh) { if (mh.end) { g.mdrag = mh; S.selMeas = mh.ms.id; } else if (mh.del) g.mdel = mh.ms; else g.msel = mh.ms; }
+      const freeTool = S.tool === "implant" || S.tool === "browse";
+      if (!mh && !rh && freeTool && p.map && S.curve && p.view === "pano") { const hit = hitImplantPano(p, pos(e)); if (hit) { g.drag = { imp: hit.imp, mode: "pano", s0: hit.imp.s, z0: hit.imp.z }; if (S.sel !== hit.imp.id) selectImplant(hit.imp); } }
+      if (!mh && !rh && freeTool && p.map && S.curve && p.view === "axial") { const hit = hitImplantAxial(p, pos(e)); if (hit) { g.drag = { imp: hit.imp, mode: "axial", A0: implantAbs(hit.imp) }; if (S.sel !== hit.imp.id) selectImplant(hit.imp); } }
       if (S.tool === "nerve" && p.map && S.curve) {
         const hit = hitCanalPoint(p, pos(e));
         if (hit) g.ndrag = { n: hit.n, idx: hit.idx, o0: nearestOnCurve(hit.n.pts[hit.idx][0], hit.n.pts[hit.idx][1]).o };
       }
-      if (S.tool === "implant" && p.view === "cross" && p.map && S.curve) {
+      if (!g.mdrag && !g.mdel && !g.msel && (S.tool === "implant" || S.tool === "browse") && p.view === "cross" && p.map && S.curve) {
         const hit = hitImplantCross(p, pos(e));
         if (hit) { g.drag = { imp: hit.imp, mode: hit.mode, o0: hit.imp.o, z0: hit.imp.z, pf: implantPlatform(hit.imp) }; if (S.sel !== hit.imp.id) selectImplant(hit.imp); }
       }
@@ -4484,6 +4506,17 @@ function attachPointer(p) {
       else if (p.view === "axial") nd.n.pts[nd.idx] = [u - .5, vv - .5, nd.n.pts[nd.idx][2]];
       nd.n._dense = null; nd.n.traced = false; requestRender(); return;
     }
+    if (g.mdrag) { // تحريك طرف قياس
+      if (!g.mdrag.pushed) { pushUndo("تحريك نقطة القياس", "moving a measurement point"); g.mdrag.pushed = true; }
+      g.mdrag.ms[g.mdrag.end] = toImage(p, P[0], P[1]); requestRender(); return;
+    }
+    if (g.drag && (g.drag.mode === "pano" || g.drag.mode === "axial")) { // تحريك الزرعة في البانوراما أو المقطع المحوري
+      const imp = g.drag.imp, v = S.vol, [u, vv] = toImage(p, P[0], P[1]), [u0, v0] = toImage(p, g.start[0], g.start[1]);
+      if (!g.drag.pushed) { pushUndo("تحريك الزرعة", "moving the implant"); g.drag.pushed = true; }
+      if (g.drag.mode === "pano") { imp.s = clamp(Math.round(g.drag.s0 + (u - u0)), 0, S.curve.L - 1); imp.z = g.drag.z0 - (vv - v0) * v.sz; }
+      else implantFromAbs(imp, { ...g.drag.A0, x: g.drag.A0.x + (u - u0), y: g.drag.A0.y + (vv - v0) });
+      S.crossS = imp.s; updateSheet(); syncPaneUI(); requestRender(); return;
+    }
     if (g.drag) {
       const imp = g.drag.imp, sc = p.map.sc;
       if (!g.drag.pushed) { const mv = g.drag.mode === "move"; pushUndo(mv ? "تحريك الزرعة" : "تغيير الميلان", mv ? "moving the implant" : "changing the tilt"); g.drag.pushed = true; }
@@ -4506,6 +4539,12 @@ function attachPointer(p) {
   const end = (e) => {
     const P = pts.get(e.pointerId); pts.delete(e.pointerId);
     if (g && g.drag && g.moved) updatePlan();
+    if (g && g.mdrag && g.moved) { updatePlan(); setStatus(tr("القياس الآن: ", "Measurement now: ") + fmt1(measureMM(g.mdrag.ms)) + tr(" ملم", " mm")); }
+    if (g && !g.moved && (g.mdel || g.msel || g.mdrag)) {
+      if (g.mdel) deleteMeasure(g.mdel);
+      else { const ms = g.msel || g.mdrag.ms; S.selMeas = ms.id; if (S.selMeas) setStatus(tr("اسحب طرفي القياس لتحريكهما، أو اضغط ✕ الحمراء لحذفه.", "Drag either end to move it, or tap the red ✕ to delete it.")); requestRender(); }
+      if (pts.size === 0) g = null; return;
+    }
     if (g && g.ndrag && g.moved) { updatePlan(); updateSheet(); updateNerveBar(); }
     if (g && g.rot && !g.moved) { const now = performance.now(); if (p.lastRotTap && now - p.lastRotTap < 350) { S.rot = 0; syncPaneUI(); requestRender(); p.lastRotTap = 0; } else p.lastRotTap = now; g = pts.size ? g : null; return; }
     if (g && !g.moved && !g.pinch && P) {
@@ -4525,6 +4564,7 @@ function attachPointer(p) {
 }
 function onTap(p, P) {
   if (!p.map) return;
+  if (S.selMeas !== null && S.selMeas !== undefined) { S.selMeas = null; requestRender(); if (S.tool !== "measure") return; }
   const v = S.vol; let [u, vv] = toImage(p, P[0], P[1]);
   if (u < 0 || vv < 0 || u > p.map.w || vv > p.map.h) return;
   if (S.tool === "measure") {
@@ -4544,8 +4584,8 @@ function onTap(p, P) {
   }
   const zFromRow = (r) => clamp(Math.round(v.nz - 1 - r), 0, v.nz - 1);
   // اختيار زرعة موجودة بالنقر عليها (في أي أداة غير القياس)
-  if (S.curve && (p.view === "cross" || p.view === "pano")) {
-    const hit = p.view === "cross" ? hitImplantCross(p, P) : hitImplantPano(p, P);
+  if (S.curve && (p.view === "cross" || p.view === "pano" || p.view === "axial") && S.tool !== "measure") {
+    const hit = p.view === "cross" ? hitImplantCross(p, P) : p.view === "pano" ? hitImplantPano(p, P) : hitImplantAxial(p, P);
     if (hit) { selectImplant(hit.imp); if (p.view === "pano") { S.crossS = hit.imp.s; syncPaneUI(); } requestRender(); return; }
   }
   if (S.tool === "implant") {
@@ -4597,13 +4637,43 @@ function hitImplantCross(p, P) {
   const [u, vv] = toImage(p, P[0], P[1]), po = (u - hw - .5) * v.sx, pz = (v.nz - 1 - vv + .5) * v.sz;
   const tol = Math.max(0.5, 10 / sc);
   const sel = S.implants.find((m) => m.id === S.sel);
-  if (sel && S.tool === "implant" && curveIdx(sel.s) === ci) { const ap = implantApex(sel); if (Math.hypot(po - ap[0], pz - ap[1]) < Math.max(1, 18 / sc)) return { imp: sel, mode: "rotate" }; }
+  if (sel && (S.tool === "implant" || S.tool === "browse") && curveIdx(sel.s) === ci) { const ap = implantApex(sel); if (Math.hypot(po - ap[0], pz - ap[1]) < Math.max(1, 18 / sc)) return { imp: sel, mode: "rotate" }; }
   for (const imp of [...S.implants].reverse()) {
     if (Math.abs(curveIdx(imp.s) - ci) * v.sx > imp.D / 2 + 0.3) continue;
     const c = [Math.sin(imp.a), Math.cos(imp.a)], dx = po - imp.o, dz = pz - imp.z, along = dx * c[0] + dz * c[1], across = dx * c[1] - dz * c[0];
     if (Math.abs(along) <= imp.L / 2 + tol && Math.abs(across) <= imp.D / 2 + tol) return { imp, mode: "move" };
   }
   return null;
+}
+function hitMeasure(p, P) { // طرف قياس، أو رقمه، أو زر حذفه
+  if (!p._mui || !S.show.meas) return null; const R = isTouchUI() ? 22 : 12;
+  for (const u of p._mui) if (u.del && Math.hypot(P[0] - u.del[0], P[1] - u.del[1]) < R) return { ms: u.ms, del: true };
+  for (const u of p._mui) { if (Math.hypot(P[0] - u.A[0], P[1] - u.A[1]) < R) return { ms: u.ms, end: "a" }; if (Math.hypot(P[0] - u.B[0], P[1] - u.B[1]) < R) return { ms: u.ms, end: "b" }; }
+  for (const u of p._mui) if (Math.abs(P[0] - u.lx) < u.w / 2 + 4 && Math.abs(P[1] - u.ly) < 14) return { ms: u.ms, label: true };
+  return null;
+}
+function deleteMeasure(ms) { pushUndo("حذف قياس", "deleting a measurement"); S.measures = S.measures.filter((m) => m !== ms); if (S.selMeas === ms.id) S.selMeas = null; updatePlan(); requestRender(); setStatus(tr("حُذف القياس. ↶ تراجع يعيده.", "Measurement deleted. ↶ Undo brings it back.")); }
+function hitImplantAxial(p, P) {
+  if (!S.curve || !p.map) return null; const v = S.vol, c = S.cur;
+  for (const imp of [...S.implants].reverse()) {
+    const ca = Math.cos(imp.a); if (Math.abs(ca) < 0.05) continue;
+    const l = (c.z * v.sz - imp.z) / ca; if (Math.abs(l) > imp.L / 2) continue;
+    const i = curveIdx(imp.s), o = (imp.o + Math.sin(imp.a) * l) / v.sx, [X, Y] = toScreen(p, S.curve.X[i] + S.curve.NX[i] * o + .5, S.curve.Y[i] + S.curve.NY[i] * o + .5);
+    if (Math.hypot(P[0] - X, P[1] - Y) < Math.max(imp.D / 2 * p.map.sc, 10) + 6) return { imp };
+  }
+  return null;
+}
+function implantWarnings(imp) { // نصوص قصيرة للمحاذير على الصورة
+  const out = [], d = nerveDistance(imp);
+  if (d !== null && d < S.safety) out.push(tr("القناة ", "Canal ") + fmt1(Math.max(0, d)) + tr(" ملم", " mm"));
+  const r = boneAt(imp);
+  if (r && r.hu !== null) {
+    if (r.buccalCrest < 1.5) out.push(tr("Buccal رقيق ", "Thin buccal ") + fmt1(r.buccalCrest));
+    if (r.lingualCrest < 1) out.push(tr("Lingual رقيق ", "Thin lingual ") + fmt1(r.lingualCrest));
+    if (r.crestT !== null && r.crestT > 1) out.push(tr("المنصة فوق العظم", "Platform above bone"));
+    if (r.boneFrac < 0.5) out.push(tr("خارج العظم جزئياً", "Partly outside bone"));
+  }
+  return out;
 }
 function hitImplantPano(p, P) {
   const v = S.vol, sc = p.map.sc, [u, vv] = toImage(p, P[0], P[1]), z = (v.nz - 1 - vv + .5) * v.sz, tol = Math.max(0.5, 10 / sc);
@@ -4777,11 +4847,12 @@ function drawBoneOverlay(p, imp, map) { // خطوط سماكة العظم على
   const r = boneAt(imp); if (!r || r.hu === null) return;
   const ctx = p.ctx, sa = Math.sin(imp.a), ca = Math.cos(imp.a), pf = implantPlatform(imp), R = imp.D / 2;
   const P = (t, po) => map(pf[0] - sa * t + ca * po, pf[1] - ca * t - sa * po);
+  const m0 = map(0, 0), m1 = map(1, 0), pxmm = Math.hypot(m1[0] - m0[0], m1[1] - m0[1]), showNum = pxmm >= 7; // عند التصغير: خطوط بلا أرقام
   for (const [t, wb, wl] of [[r.tc, r.buccalCrest, r.lingualCrest], [r.tm, r.buccalMid, r.lingualMid]]) {
     for (const [dir, w, lim] of [[1, wb, 1.5], [-1, wl, 1]]) {
       const A = P(t, dir * R), B = P(t, dir * (R + Math.max(w, 0.05))), col = w < lim ? "#ff6363" : "#7be0a0";
       line(ctx, [A, B], col, 2.2);
-      const tx = P(t, dir * (R + w + 1.6)); label(ctx, tx[0], tx[1], fmt1(w), col);
+      if (showNum) { const tx = P(t, dir * (R + w + 1.6)); label(ctx, tx[0], tx[1], fmt1(w), col); }
     }
   }
   if (r.crestT !== null) { const C = P(r.crestT, 0); ctx.save(); ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(C[0], C[1], 4, 0, 7); ctx.stroke(); ctx.restore(); }
@@ -5024,6 +5095,12 @@ $("wlAuto").onclick = () => { // تلقائي: يعيد حساب النافذة 
   S.preset = "dent"; $("presetSel").value = "dent"; S.adj = { b: 0, c: 100 }; applyAdj();
   toast(tr("ضُبط السطوع والتباين تلقائياً حسب هذا المسح", "Brightness and contrast set automatically for this scan"));
 };
+S.show = (() => { try { return { labels: true, bone: true, warn: true, meas: true, ...JSON.parse(localStorage.getItem("cbct.show") || "{}") }; } catch (_) { return { labels: true, bone: true, warn: true, meas: true }; } })();
+function syncShowPop() { document.querySelectorAll("#showPop [data-show]").forEach((c) => (c.checked = !!S.show[c.dataset.show])); const all = Object.values(S.show).every(Boolean); $("btnShow").setAttribute("aria-pressed", all ? "false" : "true"); }
+document.querySelectorAll("#showPop [data-show]").forEach((c) => (c.onchange = () => { S.show[c.dataset.show] = c.checked; try { localStorage.setItem("cbct.show", JSON.stringify(S.show)); } catch (_) {} syncShowPop(); requestRender(); }));
+$("btnShow").onclick = () => { const pp = $("showPop"); pp.hidden = !pp.hidden; $("btnShow").setAttribute("aria-expanded", !pp.hidden); syncShowPop(); };
+$("showClose").onclick = () => { $("showPop").hidden = true; $("btnShow").setAttribute("aria-expanded", "false"); };
+syncShowPop();
 $("wlClose").onclick = () => { $("wlPop").hidden = true; $("btnWL").setAttribute("aria-expanded", "false"); };
 initPeer();
 /* ===== التثبيت كتطبيق ويب ===== */
@@ -5091,7 +5168,8 @@ addEventListener("keydown", (e) => {
   if (e.key === "ArrowUp" || e.key === "PageUp") { stepSlice(p, 1); e.preventDefault(); }
   if (e.key === "ArrowDown" || e.key === "PageDown") { stepSlice(p, -1); e.preventDefault(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) { undo(); e.preventDefault(); return; }
-  if (e.key === "Escape") { S.pending = null; closeDrawers(); selectImplant(null); requestRender(); }
+  if (e.key === "Escape") { S.pending = null; S.selMeas = null; closeDrawers(); selectImplant(null); requestRender(); }
+  if ((e.key === "Delete" || e.key === "Backspace") && S.selMeas != null) { const ms = S.measures.find((m) => m.id === S.selMeas); if (ms) { deleteMeasure(ms); e.preventDefault(); return; } }
   if ((e.key === "Delete" || e.key === "Backspace") && S.sel !== null) { pushUndo("حذف زرعة", "deleting an implant"); S.implants = S.implants.filter((m) => m.id !== S.sel); selectImplant(null); updatePlan(); e.preventDefault(); }
 });
 let lastW = innerWidth;
