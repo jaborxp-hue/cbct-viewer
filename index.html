@@ -149,6 +149,12 @@ button{cursor:pointer}
 .panes[data-n="6"]:not(.maxed) .stage[data-vn]::after,.panes[data-n="4"]:not(.maxed) .stage[data-vn]::after{content:attr(data-vn);position:absolute;bottom:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 11px/1.4 'IBM Plex Sans Arabic',sans-serif;color:rgba(232,236,242,.85);background:rgba(0,0,0,.55);border-radius:5px;padding:1px 6px;pointer-events:none;direction:ltr}
 @media (min-width:720px) and (min-height:520px){.panes[data-n="4"]:not(.maxed) .stage[data-vn]::after,.panes[data-n="6"]:not(.maxed) .stage[data-vn]::after{display:none}}
 .pane footer .rotReset{font-size:12px;padding:3px 8px}
+.badge.warn{background:rgba(255,193,74,.15);border-color:rgba(255,193,74,.5);color:#ffd98a}
+.bdHead{display:flex;gap:12px;align-items:center}.bdCls{font:700 26px/1 var(--f-num);color:var(--fg);background:var(--ink-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.bdBar{height:8px;border-radius:99px;background:linear-gradient(90deg,#3a2a12,#8a6a2a 35%,#d9c08a 65%,#fff7e0);position:relative;overflow:hidden}.bdBar span{display:block;height:100%;border-inline-end:3px solid #4cc9c0;background:transparent}
+.bdWarn{background:rgba(255,99,99,.1);border:1px solid rgba(255,99,99,.35);color:#ffc9c9;border-radius:8px;padding:8px 10px;font-size:13px}
+.bdTbl{width:100%;border-collapse:collapse;font-size:13px}.bdTbl th,.bdTbl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:start}.bdTbl td.num{font-family:var(--f-num)}.bdTbl td.bad{color:#ff8a8a;font-weight:600}
+.bdAdv{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-size:13px;margin:0}.bdList{margin:0;padding-inline-start:18px;font-size:13px}
 .pane{background:#000;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .pane.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .pane.active header,.pane.active footer{background:#2a1a1d}
@@ -657,6 +663,13 @@ bdi.ui{color:var(--fg);font-weight:600;white-space:nowrap;background:var(--ink-3
         <span class="spacer"></span>
         <button class="iconbtn danger" type="button" id="impDel" data-en="Delete">حذف</button>
       </div>
+      <div class="row" id="impBoneRow" hidden>
+        <span class="fine" data-en="Bone">العظم</span>
+        <span class="badge" id="impBone"></span>
+        <span class="fine" id="impBoneTxt"></span>
+        <span class="spacer"></span>
+        <button class="paneact" type="button" id="impBoneMore" data-en="Bone details">تفاصيل العظم</button>
+      </div>
     </section>
     <div class="statusbar"><span class="grow" id="status" data-en="Ready">جاهز</span><span class="hide-phone" data-en="Not for primary diagnosis">ليس للتشخيص الأساسي</span></div>
   </div>
@@ -675,6 +688,10 @@ bdi.ui{color:var(--fg);font-weight:600;white-space:nowrap;background:var(--ink-3
     <ul class="mlist" id="mList"></ul>
     <button class="btn" type="button" id="mClear" data-en="Clear entire plan">مسح الخطة كلها</button>
   </div>
+</aside>
+<aside class="drawer" id="drawerBone" hidden aria-label="كثافة العظم" dir="rtl">
+  <header><h3 data-en="Bone at the implant site">العظم في موضع الزرعة</h3><button class="iconbtn" type="button" data-close data-en="Close">إغلاق</button></header>
+  <div class="body" id="boneBody"></div>
 </aside>
 <aside class="drawer" id="drawerSettings" hidden aria-label="الإعدادات" dir="rtl">
   <header><h3 data-en="Settings">الإعدادات</h3><button class="iconbtn" type="button" data-close data-en="Close">إغلاق</button></header>
@@ -2163,6 +2180,7 @@ function buildLearn() {
 <li>الزرعات تُرقّم تلقائياً (زرعة ١، ٢، ٣…)، وكل زرعة جديدة تأخذ نفس النظام والقياس الذي اخترته للزرعة السابقة. ويمكن تغيير قياس أي زرعة وحدها.</li>
 <li>لتعديل زرعة سابقة انقر عليها في ${TM("Panoramic")} أو ${TM("Cross-section")}. وكل الزرعات تظهر في ${B("الخطة", "Plan")} للانتقال إليها أو حذفها.</li>
 <li>استخدم ${B("قياس", "Measure")} للتأكد أن ${TM("Inter-implant distance")} لا تقل عن نحو ٣ ملم.</li>
+<li>سطر <b>العظم</b> في البطاقة وزر ${B("تفاصيل العظم", "Bone details")} يعطيان سماكة ${TM("Buccal")} و${TM("Lingual")} وتصنيفاً تقديرياً ${TM("D1")}–${TM("D4")}.</li>
 </ul>
 <h4>نصائح لاختيار القياس</h4>
 <ul>
@@ -2191,6 +2209,22 @@ function buildLearn() {
 <li>Systems marked ⚠ Verify in the Library: check sizes against the distributor catalog before ordering.</li>
 </ul>
 <p class="fine">The whole plan, with all implants, is saved and sent when you share the case.</p>`] },
+  { id: "bone", ar: ["كثافة العظم ونوعيته (تقديرية)", `<p>عند اختيار أي زرعة تظهر في بطاقتها أسفل الشاشة سطر <b>العظم</b>، وزر <b>«تفاصيل العظم»</b>. وعلى ${TM("Cross-section")} تظهر خطوط خضراء أو حمراء تبيّن سماكة العظم حول الزرعة.</p>
+<ul>
+<li><b>سماكة ${TM("Buccal")} و${TM("Lingual")}</b> بالملم عند القمة (+1 ملم) وفي منتصف الزرعة. الأحمر يعني أقل من 1.5 ملم ${TM("Buccal")} أو 1 ملم ${TM("Lingual")}. هذه القياسات الأدق لأنها مسافات.</li>
+<li><b>تصنيف تقديري ${TM("D1")}–${TM("D4")}</b> حسب Misch، مع كثافة نسبية % وتوزيعها على الثلث التاجي والأوسط والذروي.</li>
+<li><b>سماكة ${TM("Cortical")} عند القمة</b>، ونسبة العظم داخل حجم الزرعة، وتنبيه إذا كانت المنصة أعلى من العظم.</li>
+<li><b>المقارنة بين زرعات الحالة</b>: مثلاً «زرعة ٢ أقل كثافة بـ 30%». هذه أدق من الرقم المطلق.</li>
+</ul>
+<p><b>مهم:</b> قيم ${TM("Gray values")} في CBCT ليست ${TM("Hounsfield units (HU)")}. لذلك يعاير البرنامج كل أشعة من داخلها (الهواء والأنسجة الرخوة وأكثف عظم)، ويبقى التصنيف <b>تقديرياً</b> يُقرأ مع الإحساس أثناء الحفر.</p>`],
+    en: ["Bone density and quality (estimated)", `<p>Select any implant: its card shows a <b>Bone</b> line and a <b>“Bone details”</b> button, and the cross-section shows green or red lines with the bone thickness around it.</p>
+<ul>
+<li><b>Buccal and lingual bone thickness</b> in mm at the crest (+1 mm) and mid-implant; red means under 1.5 mm buccal or 1 mm lingual. These are the most reliable numbers because they are distances.</li>
+<li><b>An estimated D1–D4 class</b> (Misch) with relative density % and its spread over the coronal, middle and apical thirds.</li>
+<li><b>Crestal cortical thickness</b>, the share of bone inside the implant volume, and a warning when the platform sits above the bone.</li>
+<li><b>Comparison between the case's implants</b>, which is more reliable than the absolute number.</li>
+</ul>
+<p><b>Important:</b> CBCT gray values are not Hounsfield units, so each scan is calibrated from itself (air, soft tissue, densest bone); the class stays an <b>estimate</b>, read together with the feel while drilling.</p>`] },
   { id: "implant", ar: ["قائمة فحص قبل الزرعة", `<ul class="check">
 <li>${TM("Bone height")} فوق ${TM("Canal")} مع ترك ${TM("Safety margin")}، يُذكر عادة نحو ٢ ملم.</li>
 <li>${TM("Bone width")}: يُفضَّل بقاء نحو ١٫٥ إلى ٢ ملم من العظم حول ${TM("Implant")} من الجهتين ${TM("Buccal")} و${TM("Lingual")}.</li>
@@ -4310,6 +4344,7 @@ function drawOverlays(p) {
       drawImplant(ctx, map, imp, imp.o, imp.z, imp.a, imp.L, { color: col, sel: isSel, alpha: near < 0.6 * v.sx + 1e-6 ? 1 : 0.45 });
       const pf = implantPlatform(imp), lp = map(pf[0] + Math.sin(imp.a) * 1.6, pf[1] + Math.cos(imp.a) * 1.6);
       label(ctx, lp[0], lp[1], implantLabel(imp, true), col === BAD ? BAD : "#cfe0ff");
+      if (isSel && near < 0.6 * v.sx + 1e-6) drawBoneOverlay(p, imp, map);
       if (isSel && S.tool === "implant") { const ap = implantApex(imp), [X, Y] = map(ap[0], ap[1]); ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
     } else if (p.view === "pano") {
       const ca = Math.cos(imp.a), Lp = Math.max(imp.D * 1.2, imp.L * Math.abs(ca));
@@ -4601,6 +4636,155 @@ function updateSheet() {
   else if (d < S.safety) { b.className = "badge bad"; b.textContent = d <= 0 ? tr("تلامس القناة", "Touches the canal") : tr("إلى القناة ", "To canal ") + fmt1(d) + tr(" ملم · أقل من مسافة الأمان", " mm · below safety distance"); }
   else { b.className = "badge ok"; b.textContent = tr("إلى القناة ", "To canal ") + fmt1(d) + tr(" ملم", " mm"); }
   $("impAngle").textContent = tr("الميلان ", "Tilt ") + implantTilt(imp) + "°";
+  renderBoneRow();
+}
+/* ============================================================
+   كثافة العظم (تقديرية) حول الزرعة
+   قيم CBCT ليست Hounsfield، فنعاير كل أشعة من داخلها:
+   الهواء = -1000، الأنسجة الرخوة = 0 (Pseudo-HU)، وأكثف عظم/أسنان = 100% للكثافة النسبية.
+   ============================================================ */
+function bdCalib() {
+  const v = S.vol; if (v._bd) return v._bd;
+  const H = new Float64Array(65536); let n = 0;
+  for (let z = 0; z < v.nz; z += 3) { const s = v.slices[z]; for (let i = 0; i < s.length; i += 5) { H[s[i]]++; n++; } }
+  let m0 = 0; while (m0 < 65535 && !H[m0]) m0++;
+  if (H[m0] > 0.02 * n) { n -= H[m0]; H[m0] = 0; } // خارج دائرة التصوير (قيمة ثابتة)
+  const P = (q) => { let a = 0; const t = q * n; for (let g = 0; g < 65536; g++) { a += H[g]; if (a >= t) return g; } return 65535; };
+  const lo = P(0.002), hi = P(0.999), NB = 400, bw = Math.max(1, (hi - lo) / NB), B = new Float64Array(NB);
+  for (let g = lo; g <= hi; g++) if (H[g]) B[Math.min(NB - 1, Math.floor((g - lo) / bw))] += H[g];
+  const Sm = B.map((_, i) => { let s = 0, c = 0; for (let k = -4; k <= 4; k++) { const j = i + k; if (j >= 0 && j < NB) { s += B[j]; c++; } } return s / c; });
+  // الأنسجة الرخوة هي القمة الكبرى عادةً في أشعة الفكين، والهواء قمة أصغر تحتها
+  let ti = Math.round(NB * 0.03); for (let i = ti; i < NB * 0.8; i++) if (Sm[i] > Sm[ti]) ti = i;
+  let ai = 0; for (let i = 1; i < ti * 0.55; i++) if (Sm[i] > Sm[ai]) ai = i;
+  const tis = lo + (ti + .5) * bw;
+  let air = lo + (ai + .5) * bw; if (!(ti * 0.55 > 1) || Sm[ai] < 0.02 * Sm[ti] || tis - air < 200) air = Math.min(P(0.01), tis - 400);
+  const dense = Math.max(tis + 1, P(0.985)), top = P(0.9995);
+  const huOf = (g) => (g - tis) / Math.max(1, tis - air) * 1000;
+  const r = { air, tis, dense, top, huOf, relOf: (g) => clamp((g - tis) / (dense - tis) * 100, 0, 130),
+    boneThr: tis + 0.10 * (dense - tis), cortThr: tis + 0.55 * (dense - tis), ok: tis - air > 50 && dense > tis, denseHU: huOf(dense), topHU: huOf(top) };
+  v._bd = r; return r;
+}
+const BD_CLASSES = [ // Misch (بوحدات HU لأشعة CT الطبية) — هنا تقديرية فقط
+  { k: "D1", min: 1250, ar: "قشري كثيف جداً", en: "Dense cortical" },
+  { k: "D2", min: 850, ar: "قشري سميك مع إسفنجي كثيف", en: "Thick cortical, dense trabecular" },
+  { k: "D3", min: 350, ar: "قشري رقيق مع إسفنجي ناعم", en: "Thin cortical, fine trabecular" },
+  { k: "D4", min: 150, ar: "إسفنجي ناعم جداً", en: "Fine trabecular" },
+  { k: "D5", min: -1e9, ar: "عظم ضعيف جداً / غير ناضج", en: "Very soft / immature" } ];
+function bdClass(hu) { return BD_CLASSES.find((c) => hu >= c.min); }
+function bdSample(xv, yv, zmm) { // قيمة الفوكسل عند موضع (x,y بالفوكسل، z بالملم)
+  const v = S.vol, zi = Math.round(zmm / v.sz);
+  if (zi < 0 || zi >= v.nz || xv < 0 || yv < 0 || xv > v.nx - 1 || yv > v.ny - 1) return 0;
+  return bil(v.slices[zi], v.nx, v.ny, xv, yv);
+}
+function boneAt(imp) {
+  if (!S.vol || !S.curve) return null;
+  const key = [imp.s, imp.o, imp.z, imp.a, imp.L, imp.D, S.curveVer].join("|");
+  if (imp._bd && imp._bd.key === key) return imp._bd.res;
+  const v = S.vol, cal = bdCalib(), c = S.curve, i = curveIdx(imp.s);
+  const Nx = c.NX[i], Ny = c.NY[i], Tx = -Ny, Ty = Nx; // N خارج القوس (Buccal)، T على طول القوس
+  const sa = Math.sin(imp.a), ca = Math.cos(imp.a), pf = implantPlatform(imp);
+  // نقطة على المحور: t بالملم من المنصة نحو الرأس؛ o وz بالملم في مستوى المقطع العرضي
+  const at = (t, perpO, along) => { const o = pf[0] - sa * t + ca * perpO, z = pf[1] - ca * t - sa * perpO; const ov = o / v.sx, tv = (along || 0) / v.sx; return [c.X[i] + Nx * ov + Tx * tv, c.Y[i] + Ny * ov + Ty * tv, z]; };
+  const val = (t, po, al) => { const [x, y, z] = at(t, po, al); return bdSample(x, y, z); };
+  const valS = (t, po) => (val(t, po, -0.3) + val(t, po, 0) + val(t, po, 0.3) + val(t - .15, po, 0) + val(t + .15, po, 0)) / 5; // متوسط صغير يقلل أثر فراغات العظم الإسفنجي
+  // ١) قمة العظم على المحور: من 4 ملم فوق المنصة نزولاً حتى أول عظم ثابت
+  const step = 0.1; let crestT = null;
+  for (let t = -4; t < imp.L; t += step) { if (valS(t, 0) >= cal.boneThr && valS(t + .2, 0) >= cal.boneThr && valS(t + .4, 0) >= cal.boneThr) { crestT = t; break; } }
+  // سماكة القشرة عند القمة: عينات متصلة فوق حد القشرة بدءاً من القمة
+  let cortCrest = 0; if (crestT !== null) { for (let t = crestT; t < crestT + 4; t += step) { if (val(t, 0) >= cal.cortThr) cortCrest += step; else if (cortCrest > 0) break; } }
+  // ٢) العظم داخل حجم الزرعة: مقسّم إلى ثلاث (تاجي، وسط، ذروي)
+  const R = imp.D / 2, ds = 0.25, thirds = [[], [], []], all = []; let nb = 0, nc = 0, tot = 0;
+  for (let t = Math.max(0, crestT ?? 0); t <= imp.L; t += ds) {
+    const th = Math.min(2, Math.floor(t / imp.L * 3));
+    for (let a = -R; a <= R; a += ds) for (let b = -R; b <= R; b += ds) {
+      if (a * a + b * b > R * R) continue; const g = val(t, a, b); tot++;
+      if (g >= cal.boneThr) nb++; if (g >= cal.cortThr) nc++;
+      const hu = cal.huOf(g); thirds[th].push(hu); all.push(hu);
+    }
+  }
+  const med = (a) => { if (!a.length) return null; const s = Float64Array.from(a).sort(); return s[s.length >> 1]; };
+  // ٣) سماكة العظم Buccal و Lingual عمودياً على محور الزرعة، عند مستويين
+  const wall = (t, dir) => { // من سطح الزرعة نحو الخارج حتى ينتهي العظم
+    if (valS(t, dir * (R + .05)) < cal.boneThr) return 0;
+    let w = 0, miss = 0; for (let d = R; d < R + 15; d += step) { if (valS(t, dir * d) >= cal.boneThr) { miss = 0; w = d - R; } else if (++miss >= 6) break; }
+    return w;
+  };
+  const tc = (crestT === null ? 0 : Math.max(0, crestT)) + 1, tm = imp.L / 2;
+  const res = { ok: cal.ok, crestT, aboveCrest: crestT === null ? null : crestT, cortCrest,
+    hu: med(all), thirds: thirds.map(med), boneFrac: tot ? nb / tot : 0, cortFrac: tot ? nc / tot : 0,
+    rel: null, buccalCrest: wall(tc, 1), lingualCrest: wall(tc, -1), buccalMid: wall(tm, 1), lingualMid: wall(tm, -1), tc, tm };
+  if (res.hu !== null) { res.cls = bdClass(res.hu); res.rel = clamp((res.hu / 1000) * (cal.tis - cal.air) / (cal.dense - cal.tis) * 100, 0, 130); }
+  Object.defineProperty(imp, "_bd", { value: { key, res }, writable: true, configurable: true, enumerable: false }); return res;
+}
+function bdShort(r) {
+  if (!r || r.hu === null) return tr("لا يوجد عظم كافٍ في موضع الزرعة", "Not enough bone at this site");
+  return r.cls.k + tr(" تقديري · كثافة ", " (est.) · density ") + Math.round(r.rel) + "%";
+}
+function bdWallTxt(w) { return fmt1(w) + tr(" ملم", " mm"); }
+function bdRisk(r) { // تنبيهات مختصرة
+  const out = [];
+  if (!r || r.hu === null) return out;
+  if (r.buccalCrest < 1.5) out.push(tr("عظم Buccal رقيق عند القمة (" + bdWallTxt(r.buccalCrest) + ")", "Thin buccal bone at the crest (" + bdWallTxt(r.buccalCrest) + ")"));
+  if (r.lingualCrest < 1) out.push(tr("عظم Lingual رقيق عند القمة (" + bdWallTxt(r.lingualCrest) + ")", "Thin lingual bone at the crest (" + bdWallTxt(r.lingualCrest) + ")"));
+  if (r.crestT !== null && r.crestT > 1) out.push(tr("المنصة أعلى من العظم بـ " + bdWallTxt(r.crestT), "Platform sits " + bdWallTxt(r.crestT) + " above the bone"));
+  if (r.boneFrac < 0.5) out.push(tr("جزء كبير من الزرعة خارج العظم أو في عظم ضعيف", "A large part of the implant is outside bone or in very soft bone"));
+  return out;
+}
+function bdAdvice(cls) {
+  return { D1: tr("عظم كثيف جداً: حفر كامل مع Tap غالباً، وتبريد جيد وسرعة منخفضة لتجنب الحرارة.", "Very dense: full drilling, often a tap; good irrigation and low speed to avoid heating."),
+    D2: tr("عظم مثالي لمعظم الأنظمة: بروتوكول الحفر القياسي.", "Ideal for most systems: standard drilling protocol."),
+    D3: tr("عظم متوسط إلى ضعيف: فكّر بـ Under-drilling وزرعة Tapered لثبات أولي أفضل.", "Medium to soft: consider under-drilling and a tapered implant for primary stability."),
+    D4: tr("عظم ضعيف: Under-drilling واضح، وربما Osteotome، وزرعة Tapered أعرض أو أطول، وتحميل متأخر.", "Soft: marked under-drilling, perhaps osteotomes, a wider or longer tapered implant, delayed loading."),
+    D5: tr("عظم ضعيف جداً: راجع الحاجة إلى تطعيم أو انتظار النضج قبل الزرع.", "Very soft: consider grafting or waiting for maturation before placement.") }[cls.k];
+}
+function renderBoneRow() {
+  const row = $("impBoneRow"), imp = S.implants.find((m) => m.id === S.sel); if (!row) return;
+  if (!imp || !S.vol) { row.hidden = true; return; }
+  const r = boneAt(imp); row.hidden = false;
+  const b = $("impBone"); b.textContent = bdShort(r);
+  b.className = "badge" + (!r || r.hu === null ? " bad" : r.cls.k === "D4" || r.cls.k === "D5" ? " warn" : " ok");
+  const risks = bdRisk(r);
+  $("impBoneTxt").textContent = r && r.hu !== null ? tr("Buccal عند القمة ", "Buccal at crest ") + bdWallTxt(r.buccalCrest) + (risks.length ? " · ⚠ " + risks.length : "") : "";
+}
+function openBone() {
+  const imp = S.implants.find((m) => m.id === S.sel); if (!imp) return;
+  const r = boneAt(imp), cal = bdCalib(), body = $("boneBody");
+  if (!r || r.hu === null) { body.innerHTML = `<p>${tr("لم أجد عظماً كافياً على محور هذه الزرعة. تأكد من موضعها في Cross-section.", "No bone found along this implant's axis. Check its position on the cross-section.")}</p>`; openDrawer("drawerBone"); return; }
+  const th = [tr("الثلث التاجي", "Coronal third"), tr("الثلث الأوسط", "Middle third"), tr("الثلث الذروي", "Apical third")];
+  const rows = r.thirds.map((h, k) => h === null ? "" : `<tr><td>${th[k]}</td><td class="num">${bdClass(h).k}</td><td class="num">≈ ${Math.round(h)}</td></tr>`).join("");
+  const others = S.implants.filter((m) => m.id !== imp.id).map((m) => { const q = boneAt(m); if (!q || q.hu === null) return ""; const d = Math.round((q.rel - r.rel)); return `<li>${tr("زرعة", "Implant")} ${arNum(m.n)}: ${q.cls.k} · ${Math.round(q.rel)}% <span class="fine">(${d > 0 ? "+" : ""}${d}% ${tr("مقارنة بهذه", "vs this one")})</span></li>`; }).join("");
+  const risks = bdRisk(r);
+  body.innerHTML = `
+    <div class="bdHead"><div class="bdCls">${r.cls.k}</div><div><b>${tr(r.cls.ar, r.cls.en)}</b><br><span class="fine">${tr("تقديري من CBCT · كثافة نسبية ", "Estimated from CBCT · relative density ")}${Math.round(r.rel)}% · ≈ ${Math.round(r.hu)} ${tr("Pseudo-HU", "pseudo-HU")}</span></div></div>
+    <div class="bdBar"><span style="width:${clamp(r.rel, 0, 100)}%"></span></div>
+    ${risks.length ? `<div class="bdWarn">${risks.map((x) => "⚠ " + esc(x)).join("<br>")}</div>` : ""}
+    <h4 class="plan-h">${tr("سماكة العظم حول الزرعة", "Bone around the implant")}</h4>
+    <table class="bdTbl"><tr><th></th><th>Buccal</th><th>Lingual / Palatal</th></tr>
+      <tr><td>${tr("عند القمة (+1 ملم)", "At the crest (+1 mm)")}</td><td class="num${r.buccalCrest < 1.5 ? " bad" : ""}">${bdWallTxt(r.buccalCrest)}</td><td class="num${r.lingualCrest < 1 ? " bad" : ""}">${bdWallTxt(r.lingualCrest)}</td></tr>
+      <tr><td>${tr("منتصف الزرعة", "Mid-implant")}</td><td class="num">${bdWallTxt(r.buccalMid)}</td><td class="num">${bdWallTxt(r.lingualMid)}</td></tr></table>
+    <p class="fine">${tr("سماكة Cortical عند القمة: ", "Crestal cortical thickness: ")}<b class="num">${bdWallTxt(r.cortCrest)}</b> · ${tr("نسبة العظم داخل حجم الزرعة: ", "Bone within the implant volume: ")}<b class="num">${Math.round(r.boneFrac * 100)}%</b></p>
+    <h4 class="plan-h">${tr("الكثافة على طول الزرعة", "Density along the implant")}</h4>
+    <table class="bdTbl"><tr><th></th><th>${tr("تقدير", "Est.")}</th><th>Pseudo-HU</th></tr>${rows}</table>
+    <p class="bdAdv">${bdAdvice(r.cls)}</p>
+    ${others ? `<h4 class="plan-h">${tr("مقارنة مع زرعات الحالة", "Compared with the case's other implants")}</h4><ul class="bdList">${others}</ul><p class="fine">${tr("المقارنة داخل نفس الأشعة أدق من الرقم المطلق.", "Comparing within the same scan is more reliable than the absolute number.")}</p>` : ""}
+    <details class="fmt"><summary>${tr("كيف حُسبت؟ وما حدودها؟", "How is it computed? Limits")}</summary>
+      <p class="fine">${tr("قيم CBCT ليست وحدات Hounsfield وتختلف بين الأجهزة، لذلك يعاير البرنامج كل أشعة من داخلها: قمة الهواء = −1000، وقمة الأنسجة الرخوة = 0، وأكثف 1.5% من الأشعة (عظم قشري وأسنان) = 100% من الكثافة النسبية. ثم يقيس العظم داخل أسطوانة الزرعة نفسها تحت قمة العظم، ويقارن الوسيط بحدود تصنيف Misch (D1 &gt; 1250، D2 850–1250، D3 350–850، D4 150–350).", "CBCT values are not Hounsfield units and differ between machines, so each scan is calibrated from itself: the air peak = −1000, the soft-tissue peak = 0, and the densest 1.5% (cortical bone and teeth) = 100% relative density. Bone is then measured inside the implant cylinder below the crest, and the median is compared with Misch's ranges (D1 &gt; 1250, D2 850–1250, D3 350–850, D4 150–350).")}</p>
+      <p class="fine">${tr("مراجع المعايرة في هذه الأشعة: هواء ", "This scan's references: air ")}${Math.round(cal.air)} · ${tr("أنسجة رخوة ", "soft tissue ")}${Math.round(cal.tis)} · ${tr("عظم كثيف ", "dense bone ")}${Math.round(cal.dense)} (≈ ${Math.round(cal.denseHU)} Pseudo-HU)</p>
+      <p class="fine">${tr("التصنيف تقديري ويُقرأ مع الإحساس أثناء الحفر. سماكات العظم (بالملم) أدق من الكثافة لأنها قياس مسافة.", "The class is an estimate, read together with the feel while drilling. Bone thicknesses (mm) are more reliable than density because they are distances.")}</p></details>`;
+  openDrawer("drawerBone");
+}
+function drawBoneOverlay(p, imp, map) { // خطوط سماكة العظم على المقطع العرضي للزرعة المحددة
+  const r = boneAt(imp); if (!r || r.hu === null) return;
+  const ctx = p.ctx, sa = Math.sin(imp.a), ca = Math.cos(imp.a), pf = implantPlatform(imp), R = imp.D / 2;
+  const P = (t, po) => map(pf[0] - sa * t + ca * po, pf[1] - ca * t - sa * po);
+  for (const [t, wb, wl] of [[r.tc, r.buccalCrest, r.lingualCrest], [r.tm, r.buccalMid, r.lingualMid]]) {
+    for (const [dir, w, lim] of [[1, wb, 1.5], [-1, wl, 1]]) {
+      const A = P(t, dir * R), B = P(t, dir * (R + Math.max(w, 0.05))), col = w < lim ? "#ff6363" : "#7be0a0";
+      line(ctx, [A, B], col, 2.2);
+      const tx = P(t, dir * (R + w + 1.6)); label(ctx, tx[0], tx[1], fmt1(w), col);
+    }
+  }
+  if (r.crestT !== null) { const C = P(r.crestT, 0); ctx.save(); ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(C[0], C[1], 4, 0, 7); ctx.stroke(); ctx.restore(); }
 }
 function plural(n, one, two, few, many) { if (S.lang === "en") return n + (n === 1 ? " point" : " points"); return n === 1 ? one : n === 2 ? two : n <= 10 ? arNum(n) + " " + few : arNum(n) + " " + many; }
 function whereText(p) {
@@ -4733,7 +4917,7 @@ function updatePlan() {
   $("hImp").hidden = !S.implants.length; $("hNrv").hidden = !nrv.length; $("hMeas").hidden = !S.measures.length;
   const v = S.vol;
   $("impList").innerHTML = S.implants.map((imp) => {
-    const d = nerveDistance(imp), dist = d === null ? "" : tr(" · إلى القناة ", " · to canal ") + fmt1(Math.max(0, d)) + tr(" ملم", " mm");
+    const d = nerveDistance(imp), bq = boneAt(imp), dist = (d === null ? "" : tr(" · إلى القناة ", " · to canal ") + fmt1(Math.max(0, d)) + tr(" ملم", " mm")) + (bq && bq.hu !== null ? " · " + bq.cls.k + tr(" تقديري · Buccal ", " est. · buccal ") + fmt1(bq.buccalCrest) + tr(" ملم", " mm") : "");
     return `<li><span class="v imp">${esc(implantLabel(imp, true))}</span><span class="w">${tr("زرعة", "Implant")} ${arNum(imp.n)} · ${tr("عند", "at")} ${fmt1(curveIdx(imp.s) * v.sx)} ${tr("ملم على القوس", "mm along the arch")}${dist}</span><button type="button" data-go="${imp.id}">${tr("عرض", "Show")}</button><button type="button" data-di="${imp.id}">${tr("حذف", "Delete")}</button></li>`;
   }).join("");
   $("nrvList").innerHTML = nrv.map((n) => `<li><span class="v nrv">${tr("قناة", "Canal")} ${arNum(n.n)}</span><span class="w">${plural(n.pts.length, "نقطة واحدة", "نقطتان", "نقاط", "نقطة")}</span><button type="button" data-dn="${n.id}">${tr("حذف", "Delete")}</button></li>`).join("");
@@ -4749,7 +4933,7 @@ function showImplant(imp) {
   selectImplant(imp); syncPaneUI(); requestRender();
 }
 function openDrawer(id) { $(id).hidden = false; $("scrim").hidden = false; }
-function closeDrawers() { ["drawerMeasures", "drawerSettings", "drawerLib", "drawerLearn", "drawerShare", "drawerPeer"].forEach((id) => ($(id).hidden = true)); $("scrim").hidden = true; }
+function closeDrawers() { ["drawerMeasures", "drawerSettings", "drawerLib", "drawerLearn", "drawerShare", "drawerPeer", "drawerBone"].forEach((id) => ($(id).hidden = true)); $("scrim").hidden = true; }
 
 /* ============================================================
    ١٠) ربط الواجهة
@@ -4786,6 +4970,7 @@ $("impL").onchange = (e) => { // تغيير الطول يُبقي المنصة �
   const imp = S.implants.find((m) => m.id === S.sel); if (!imp) return; pushUndo("تغيير الطول", "changing the length");
   setImplantSize(imp, imp.D, parseFloat(e.target.value)); updateSheet(); updatePlan(); requestRender();
 };
+$("impBoneMore").onclick = openBone;
 $("btnLib").onclick = openLib; $("btnLib2").onclick = openLib; $("impHelp").onclick = () => openLearn("implantPick");
 $("btnLearn").onclick = () => openLearn(); $("btnLearnStart").onclick = () => openLearn("start");
 document.querySelectorAll(".beginnerTg").forEach((el) => (el.onchange = (e) => setBeginner(e.target.checked)));
